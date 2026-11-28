@@ -1,6 +1,5 @@
 'use client';
 
-import Logo from "../icons/Logo";
 import Hamburger from "../icons/Hamburger";
 import { useState, useEffect, useRef, type MouseEvent } from "react";
 import Link from "next/link";
@@ -162,6 +161,7 @@ export default function Navbar({}) {
    }, []);
 
    const highlightedSection = navigationTarget ?? activeSection;
+   const logoClassName = "text-white text-3xl md:text-4xl leading-none";
   
    return (
     <nav className={`${!menuOpen ? 'bg-[#131313]/80 backdrop-blur-md' : 'bg-[#131313]'} fixed top-0 left-0 w-full z-50`}>
@@ -171,9 +171,10 @@ export default function Navbar({}) {
          <Link
             onClick={event => navigateToSection(event, "hero", true)}
             href="/#hero"
-            className="flex md:hidden"
+            className={`flex md:hidden ${logoClassName}`}
+            style={{ fontFamily: "var(--font-mr-dafoe)" }}
          >
-            <Logo />
+            SB
          </Link>
 
          
@@ -182,9 +183,10 @@ export default function Navbar({}) {
          <Link
             onClick={event => navigateToSection(event, "hero")}
             href="/#hero"
-            className="hidden md:flex text-white font-medium"
+            className={`hidden md:flex ${logoClassName}`}
+            style={{ fontFamily: "var(--font-mr-dafoe)" }}
          >
-            Stefan Besonen
+            SB
          </Link>
 
          {/* MOBILE MENU CLOSE / OPEN */}
