@@ -8,9 +8,10 @@ type MenuDropdownProps = {
   menuOpen: boolean;
   onNavigate: (event: MouseEvent<HTMLAnchorElement>, sectionId: string) => void;
   navItems: NavItem[];
+  activeSection: string;
 };
 
-export default function MenuDropdown({ menuOpen, onNavigate, navItems }: MenuDropdownProps) {
+export default function MenuDropdown({ menuOpen, onNavigate, navItems, activeSection }: MenuDropdownProps) {
    return (
     <div
       className={`
@@ -26,7 +27,7 @@ export default function MenuDropdown({ menuOpen, onNavigate, navItems }: MenuDro
                 <Link
                   href={`/#${navItem.id}`}
                   onClick={event => onNavigate(event, navItem.id)}
-                  className='text-white'
+                  className={activeSection === navItem.id ? "text-[#FF7F11] font-medium" : "text-white"}
                 >
                     {navItem.label}
                 </Link>

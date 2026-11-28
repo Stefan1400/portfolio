@@ -2,7 +2,7 @@
 
 import Logo from "../icons/Logo";
 import Hamburger from "../icons/Hamburger";
-import { useState, useEffect, type MouseEvent } from "react";
+import { useState, useEffect, useRef, type MouseEvent } from "react";
 import Link from "next/link";
 import MenuDropdown from "./MenuDropdown";
 import { X } from "lucide-react";
@@ -13,8 +13,19 @@ export type NavItem = {
    label: string;
 }
 
+const navItems: NavItem[] = [
+   { id: 'hero', label: 'Home' },
+   { id: 'projects', label: 'Selected Work' },
+   { id: 'contact', label: 'Contact' },
+];
+
 export default function Navbar({}) {
    const [menuOpen, setMenuOpen] = useState(false);
+   const [activeSection, setActiveSection] = useState("hero");
+   const [navigationTarget, setNavigationTarget] = useState<string | null>(null);
+   const navigationTargetRef = useRef<string | null>(null);
+   const navigationIdRef = useRef(0);
+   const navigationUnsubscribeRef = useRef<(() => void) | null>(null);
    const lenisRef = useLenis();
 
    function toggleMenuOpen() {
@@ -26,13 +37,15 @@ export default function Navbar({}) {
       sectionId: string,
       closeMenu = false,
    ) {
+      const lenis = lenisRef?.current;
+
       if (closeMenu) {
          setMenuOpen(false);
          document.body.style.overflow = "auto";
       }
 
       if (
-         !lenisRef?.current ||
+         !lenis ||
          event.button !== 0 ||
          event.metaKey ||
          event.ctrlKey ||
@@ -44,18 +57,111 @@ export default function Navbar({}) {
 
       event.preventDefault();
       window.history.pushState(null, "", event.currentTarget.href);
-      lenisRef.current.scrollTo(`#${sectionId}`);
+      navigationUnsubscribeRef.current?.();
+      navigationUnsubscribeRef.current = null;
+      const navigationId = ++navigationIdRef.current;
+      navigationTargetRef.current = sectionId;
+      setNavigationTarget(sectionId);
+
+      const releaseNavigationTarget = (interrupted: boolean) => {
+         if (navigationIdRef.current !== navigationId) {
+            return;
+         }
+
+         navigationIdRef.current += 1;
+         navigationTargetRef.current = null;
+         setNavigationTarget(null);
+
+         const viewportCenter = window.innerHeight / 2;
+         const sectionAtCenter = navItems.find(({ id }) => {
+            const section = document.getElementById(id);
+            if (!section) {
+               return false;
+            }
+
+            const bounds = section.getBoundingClientRect();
+            return bounds.top < viewportCenter && bounds.bottom >= viewportCenter;
+         });
+
+         setActiveSection(interrupted ? sectionAtCenter?.id ?? sectionId : sectionId);
+         navigationUnsubscribeRef.current?.();
+         navigationUnsubscribeRef.current = null;
+      };
+
+      navigationUnsubscribeRef.current = lenis.on("virtual-scroll", ({ deltaX, deltaY }) => {
+         if (deltaX !== 0 || deltaY !== 0) {
+            releaseNavigationTarget(true);
+         }
+      });
+
+      lenis.scrollTo(`#${sectionId}`, {
+         onComplete: () => releaseNavigationTarget(false),
+      });
    }
 
    useEffect(() => {
       document.body.style.overflow = menuOpen ? "hidden" : "auto";
    }, [menuOpen]);
 
-   const navItems = [
-      { id: 'hero', label: 'Hero' },
-      { id: 'projects', label: 'Selected Work' },
-      { id: 'contact', label: 'Contact' },
-   ]
+   useEffect(() => {
+      const sections = navItems
+         .map(({ id }) => document.getElementById(id))
+         .filter((section): section is HTMLElement => section !== null);
+
+      if (sections.length === 0 || !("IntersectionObserver" in window)) {
+         return;
+      }
+
+      let observer: IntersectionObserver | null = null;
+
+      function observeSections() {
+         observer?.disconnect();
+
+         const viewportCenter = window.innerHeight / 2;
+         const topInset = Math.floor(viewportCenter);
+         const bottomInset = Math.max(0, window.innerHeight - topInset - 1);
+
+         observer = new IntersectionObserver(
+            entries => {
+               if (navigationTargetRef.current !== null) {
+                  return;
+               }
+
+               const intersectingEntries = entries.filter(entry => entry.isIntersecting);
+
+               if (intersectingEntries.length === 0) {
+                  return;
+               }
+
+               const activeEntry =
+                  intersectingEntries.find(
+                     entry =>
+                        entry.boundingClientRect.top < viewportCenter &&
+                        entry.boundingClientRect.bottom >= viewportCenter,
+                  ) ?? intersectingEntries[0];
+
+               setActiveSection(activeEntry.target.id);
+            },
+            {
+               rootMargin: `-${topInset}px 0px -${bottomInset}px 0px`,
+               threshold: 0,
+            },
+         );
+
+         sections.forEach(section => observer?.observe(section));
+      }
+
+      observeSections();
+      window.addEventListener("resize", observeSections);
+
+      return () => {
+         observer?.disconnect();
+         window.removeEventListener("resize", observeSections);
+         navigationUnsubscribeRef.current?.();
+      };
+   }, []);
+
+   const highlightedSection = navigationTarget ?? activeSection;
   
    return (
     <nav className={`${!menuOpen ? 'bg-[#131313]/80 backdrop-blur-md' : 'bg-[#131313]'} fixed top-0 left-0 w-full z-50`}>
@@ -115,7 +221,11 @@ export default function Navbar({}) {
                   <Link
                      href={`/#${navItem.id}`}
                      onClick={event => navigateToSection(event, navItem.id)}
-                     className='text-gray-400 hover:text-gray-200 transition-colors duration-150 ease-in-out'
+                     className={
+                        highlightedSection === navItem.id
+                           ? "text-[#FF7F11] font-medium transition-colors duration-150 ease-in-out"
+                           : "text-gray-400 hover:text-gray-200 transition-colors duration-150 ease-in-out"
+                     }
                   >
                      {navItem.label}
                   </Link>
@@ -131,6 +241,7 @@ export default function Navbar({}) {
                navigateToSection(event, sectionId, true)
             }
             navItems={navItems}
+            activeSection={highlightedSection}
          />
       </div>
     </nav>
