@@ -24,7 +24,7 @@ export default function Contact() {
       <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 md:px-16 lg:px-24 pt-50 md:pt-40 lg:pt-40 pb-40">
         <Reveal>
           <h1 className="text-white/20 mb-2 text-2xl sm:text-3xl md:text-4xl leading-[1.15] font-semibold tracking-tight pointer-events-none select-none">
-            get in touch
+            Get in Touch
           </h1>
         </Reveal>
 

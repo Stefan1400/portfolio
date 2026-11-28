@@ -53,7 +53,7 @@ export default function Navbar({}) {
 
    const navItems = [
       { id: 'hero', label: 'Hero' },
-      { id: 'projects', label: 'Work' },
+      { id: 'projects', label: 'Selected Work' },
       { id: 'contact', label: 'Contact' },
    ]
   
