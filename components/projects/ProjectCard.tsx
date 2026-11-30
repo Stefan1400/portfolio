@@ -30,14 +30,14 @@ export default function ProjectCard() {
         </div>
       </div>
 
-      <div className="row-start-3 mt-8 md:col-start-1 md:row-start-2 md:mt-0">
+      <div className="row-start-3 mt-8 text-center md:col-start-1 md:row-start-2 md:mt-0 md:text-left">
         <h2 className="text-[0.8125rem] font-medium text-[#FF7F11] sm:text-sm">Built with</h2>
         <p className="mt-1 text-[0.8125rem] leading-5 text-white sm:text-[0.9375rem]">
           React, TypeScript, PostgreSQL, Express, Tailwind
         </p>
       </div>
 
-      <div className="row-start-4 mt-4 md:col-start-2 md:row-start-2 md:mt-0">
+      <div className="row-start-4 mt-4 text-center md:col-start-2 md:row-start-2 md:mt-0 md:text-left">
         <h2 className="text-[0.8125rem] font-medium text-[#FF7F11] sm:text-sm">Deployed with</h2>
         <p className="mt-1 text-[0.8125rem] leading-5 text-white sm:text-[0.9375rem]">
           Vercel, Render, Supabase
