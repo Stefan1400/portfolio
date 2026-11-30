@@ -25,7 +25,7 @@ export default function MenuDropdown({ menuOpen, onNavigate, navItems, activeSec
           {navItems.map(navItem => (
               <li key={navItem.id}>
                 <Link
-                  href={`/#${navItem.id}`}
+                  href={navItem.id === "hero" ? "/" : `/#${navItem.id}`}
                   onClick={event => onNavigate(event, navItem.id)}
                   className={activeSection === navItem.id ? "text-[#FF7F11] font-medium" : "text-white"}
                 >

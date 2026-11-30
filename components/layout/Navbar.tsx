@@ -25,6 +25,7 @@ const navItems: NavItem[] = [
 export default function Navbar({ minimal = false }: NavbarProps) {
    const [menuOpen, setMenuOpen] = useState(false);
    const [activeSection, setActiveSection] = useState("hero");
+   const activeSectionRef = useRef("hero");
    const [navigationTarget, setNavigationTarget] = useState<string | null>(null);
    const navigationTargetRef = useRef<string | null>(null);
    const navigationIdRef = useRef(0);
@@ -35,31 +36,21 @@ export default function Navbar({ minimal = false }: NavbarProps) {
       setMenuOpen(prev => !prev);
    };
 
-   function navigateToSection(
-      event: MouseEvent<HTMLAnchorElement>,
-      sectionId: string,
-      closeMenu = false,
-   ) {
+   function synchronizeUrl(sectionId: string) {
+      const nextUrl = sectionId === "hero" ? "/" : `/#${sectionId}`;
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+      if (currentUrl !== nextUrl) {
+         window.history.replaceState(window.history.state, "", nextUrl);
+      }
+   }
+
+   function startSectionNavigation(sectionId: string) {
       const lenis = lenisRef?.current;
-
-      if (closeMenu) {
-         setMenuOpen(false);
-         document.body.style.overflow = "auto";
+      if (!lenis) {
+         return false;
       }
 
-      if (
-         !lenis ||
-         event.button !== 0 ||
-         event.metaKey ||
-         event.ctrlKey ||
-         event.shiftKey ||
-         event.altKey
-      ) {
-         return;
-      }
-
-      event.preventDefault();
-      window.history.pushState(null, "", event.currentTarget.href);
       navigationUnsubscribeRef.current?.();
       navigationUnsubscribeRef.current = null;
       const navigationId = ++navigationIdRef.current;
@@ -85,8 +76,13 @@ export default function Navbar({ minimal = false }: NavbarProps) {
             const bounds = section.getBoundingClientRect();
             return bounds.top < viewportCenter && bounds.bottom >= viewportCenter;
          });
+         const finalSection = interrupted
+            ? sectionAtCenter?.id ?? sectionId
+            : sectionId;
 
-         setActiveSection(interrupted ? sectionAtCenter?.id ?? sectionId : sectionId);
+         activeSectionRef.current = finalSection;
+         setActiveSection(finalSection);
+         synchronizeUrl(finalSection);
          navigationUnsubscribeRef.current?.();
          navigationUnsubscribeRef.current = null;
       };
@@ -100,6 +96,40 @@ export default function Navbar({ minimal = false }: NavbarProps) {
       lenis.scrollTo(`#${sectionId}`, {
          onComplete: () => releaseNavigationTarget(false),
       });
+
+      return true;
+   }
+
+   function navigateToSection(
+      event: MouseEvent<HTMLAnchorElement>,
+      sectionId: string,
+      closeMenu = false,
+   ) {
+      const lenis = lenisRef?.current;
+
+      if (closeMenu) {
+         setMenuOpen(false);
+         document.body.style.overflow = "auto";
+      }
+
+      if (
+         !lenis ||
+         event.button !== 0 ||
+         event.metaKey ||
+         event.ctrlKey ||
+         event.shiftKey ||
+         event.altKey
+      ) {
+         return;
+      }
+
+      event.preventDefault();
+      const targetUrl = `${event.currentTarget.pathname}${event.currentTarget.search}${event.currentTarget.hash}`;
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (targetUrl !== currentUrl) {
+         window.history.pushState(null, "", targetUrl);
+      }
+      startSectionNavigation(sectionId);
    }
 
    useEffect(() => {
@@ -143,7 +173,14 @@ export default function Navbar({ minimal = false }: NavbarProps) {
                         entry.boundingClientRect.bottom >= viewportCenter,
                   ) ?? intersectingEntries[0];
 
-               setActiveSection(activeEntry.target.id);
+               const sectionId = activeEntry.target.id;
+
+               if (activeSectionRef.current !== sectionId) {
+                  activeSectionRef.current = sectionId;
+                  setActiveSection(sectionId);
+               }
+
+               synchronizeUrl(sectionId);
             },
             {
                rootMargin: `-${topInset}px 0px -${bottomInset}px 0px`,
@@ -154,12 +191,31 @@ export default function Navbar({ minimal = false }: NavbarProps) {
          sections.forEach(section => observer?.observe(section));
       }
 
+      function handlePopState() {
+         if (window.location.pathname !== "/") {
+            return;
+         }
+
+         const sectionId = window.location.hash.slice(1) || "hero";
+         if (!navItems.some(item => item.id === sectionId)) {
+            return;
+         }
+
+         if (!startSectionNavigation(sectionId)) {
+            document.getElementById(sectionId)?.scrollIntoView();
+            activeSectionRef.current = sectionId;
+            setActiveSection(sectionId);
+         }
+      }
+
       observeSections();
       window.addEventListener("resize", observeSections);
+      window.addEventListener("popstate", handlePopState);
 
       return () => {
          observer?.disconnect();
          window.removeEventListener("resize", observeSections);
+         window.removeEventListener("popstate", handlePopState);
          navigationUnsubscribeRef.current?.();
       };
    }, []);
@@ -183,7 +239,7 @@ export default function Navbar({ minimal = false }: NavbarProps) {
                {/* MOBILE LOGO */}
                <Link
                   onClick={event => navigateToSection(event, "hero", true)}
-                  href="/#hero"
+                  href="/"
                   className={`flex md:hidden ${logoClassName}`}
                   style={{ fontFamily: "var(--font-mr-dafoe)" }}
                >
@@ -193,7 +249,7 @@ export default function Navbar({ minimal = false }: NavbarProps) {
                {/* DESKTOP LOGO */}
                <Link
                   onClick={event => navigateToSection(event, "hero")}
-                  href="/#hero"
+                  href="/"
                   className={`hidden md:flex ${logoClassName}`}
                   style={{ fontFamily: "var(--font-mr-dafoe)" }}
                >
@@ -235,7 +291,7 @@ export default function Navbar({ minimal = false }: NavbarProps) {
                {navItems.map(navItem => (
                   <li key={navItem.id}>
                      <Link
-                        href={`/#${navItem.id}`}
+                        href={navItem.id === "hero" ? "/" : `/#${navItem.id}`}
                         onClick={event => navigateToSection(event, navItem.id)}
                         className={
                            highlightedSection === navItem.id
