@@ -1,6 +1,6 @@
 export default function ProjectCard() {
   return (
-    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 grid-rows-[auto_auto_auto_auto_auto] px-4 pb-8 pt-20 sm:px-8 sm:pt-24 md:min-h-[100svh] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-[auto_auto] md:content-center md:gap-x-12 md:gap-y-16 md:px-8 md:pb-4 md:pt-20">
+    <div className="mx-auto mt-15 grid w-full max-w-6xl grid-cols-1 grid-rows-[auto_auto_auto_auto_auto] px-4 pb-8 sm:px-8 md:min-h-[100svh] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-[auto_auto] md:content-start md:gap-x-12 md:gap-y-16 md:px-8 md:pb-4">
       <h1 className="row-start-1 text-center text-5xl font-bold leading-none text-white sm:text-6xl md:col-start-1 md:row-start-1 md:self-center md:text-left md:text-7xl lg:text-8xl">
         ato
       </h1>
