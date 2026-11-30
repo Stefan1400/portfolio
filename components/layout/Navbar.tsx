@@ -12,13 +12,17 @@ export type NavItem = {
    label: string;
 }
 
+type NavbarProps = {
+   minimal?: boolean;
+}
+
 const navItems: NavItem[] = [
    { id: 'hero', label: 'Home' },
    { id: 'projects', label: 'Selected Work' },
    { id: 'contact', label: 'Contact' },
 ];
 
-export default function Navbar({}) {
+export default function Navbar({ minimal = false }: NavbarProps) {
    const [menuOpen, setMenuOpen] = useState(false);
    const [activeSection, setActiveSection] = useState("hero");
    const [navigationTarget, setNavigationTarget] = useState<string | null>(null);
@@ -166,85 +170,97 @@ export default function Navbar({}) {
    return (
     <nav className={`${!menuOpen ? 'bg-[#131313]/80 backdrop-blur-md' : 'bg-[#131313]'} fixed top-0 left-0 w-full z-50`}>
       <div className="relative max-w-8xl mx-auto px-5 md:px-10 py-6 flex items-center justify-between">
-
-         {/* MOBILE LOGO */}
-         <Link
-            onClick={event => navigateToSection(event, "hero", true)}
-            href="/#hero"
-            className={`flex md:hidden ${logoClassName}`}
-            style={{ fontFamily: "var(--font-mr-dafoe)" }}
-         >
-            SB
-         </Link>
-
-         
-
-         {/* DESKTOP LOGO */}
-         <Link
-            onClick={event => navigateToSection(event, "hero")}
-            href="/#hero"
-            className={`hidden md:flex ${logoClassName}`}
-            style={{ fontFamily: "var(--font-mr-dafoe)" }}
-         >
-            SB
-         </Link>
-
-         {/* MOBILE MENU CLOSE / OPEN */}
-         <button
-            onClick={toggleMenuOpen}
-            type="button"
-            className="md:hidden relative flex w-8 h-8 items-center justify-center"
+         {minimal ? (
+            <Link
+               href="/"
+               className={`flex ${logoClassName}`}
+               style={{ fontFamily: "var(--font-mr-dafoe)" }}
             >
-            {/* Hamburger */}
-            <span
-               className={`
-                  absolute transition-all duration-300 ease-in-out
-                  ${menuOpen ? "opacity-0 rotate-90 scale-75" : "opacity-100 rotate-0 scale-100"}
-               `}
-            >
-               <Hamburger />
-            </span>
+               SB
+            </Link>
+         ) : (
+            <>
+               {/* MOBILE LOGO */}
+               <Link
+                  onClick={event => navigateToSection(event, "hero", true)}
+                  href="/#hero"
+                  className={`flex md:hidden ${logoClassName}`}
+                  style={{ fontFamily: "var(--font-mr-dafoe)" }}
+               >
+                  SB
+               </Link>
 
-            {/* X icon */}
-            <span
-               className={`
-                  absolute transition-all duration-300 ease-in-out
-                  ${menuOpen ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-90 scale-75"}
-               `}
-            >
-               <X size={33} strokeWidth={1} color="white" />
-            </span>
-         </button>
+               {/* DESKTOP LOGO */}
+               <Link
+                  onClick={event => navigateToSection(event, "hero")}
+                  href="/#hero"
+                  className={`hidden md:flex ${logoClassName}`}
+                  style={{ fontFamily: "var(--font-mr-dafoe)" }}
+               >
+                  SB
+               </Link>
+
+               {/* MOBILE MENU CLOSE / OPEN */}
+               <button
+                  onClick={toggleMenuOpen}
+                  type="button"
+                  className="md:hidden relative flex w-8 h-8 items-center justify-center"
+               >
+                  {/* Hamburger */}
+                  <span
+                     className={`
+                        absolute transition-all duration-300 ease-in-out
+                        ${menuOpen ? "opacity-0 rotate-90 scale-75" : "opacity-100 rotate-0 scale-100"}
+                     `}
+                  >
+                     <Hamburger />
+                  </span>
+
+                  {/* X icon */}
+                  <span
+                     className={`
+                        absolute transition-all duration-300 ease-in-out
+                        ${menuOpen ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-90 scale-75"}
+                     `}
+                  >
+                     <X size={33} strokeWidth={1} color="white" />
+                  </span>
+               </button>
+            </>
+         )}
 
          {/* DESKTOP NAV */}
-         <ul className="hidden md:flex gap-8 text-sm">
-            {navItems.map(navItem => (
-               <li key={navItem.id}>
-                  <Link
-                     href={`/#${navItem.id}`}
-                     onClick={event => navigateToSection(event, navItem.id)}
-                     className={
-                        highlightedSection === navItem.id
-                           ? "text-[#FF7F11] font-medium transition-colors duration-150 ease-in-out"
-                           : "text-gray-400 hover:text-gray-200 transition-colors duration-150 ease-in-out"
-                     }
-                  >
-                     {navItem.label}
-                  </Link>
-               </li>
-            ))}
-         </ul>
+         {!minimal && (
+            <ul className="hidden md:flex gap-8 text-sm">
+               {navItems.map(navItem => (
+                  <li key={navItem.id}>
+                     <Link
+                        href={`/#${navItem.id}`}
+                        onClick={event => navigateToSection(event, navItem.id)}
+                        className={
+                           highlightedSection === navItem.id
+                              ? "text-[#FF7F11] font-medium transition-colors duration-150 ease-in-out"
+                              : "text-gray-400 hover:text-gray-200 transition-colors duration-150 ease-in-out"
+                        }
+                     >
+                        {navItem.label}
+                     </Link>
+                  </li>
+               ))}
+            </ul>
+         )}
 
          {/* MENU DROPDOWN */}
-
-         <MenuDropdown 
-            menuOpen={menuOpen} 
-            onNavigate={(event, sectionId) =>
-               navigateToSection(event, sectionId, true)
-            }
-            navItems={navItems}
-            activeSection={highlightedSection}
-         />
+         {!minimal && (
+            <MenuDropdown
+               menuOpen={menuOpen}
+               onNavigate={(event, sectionId) =>
+                  navigateToSection(event, sectionId, true)
+               }
+               navItems={navItems}
+               activeSection={highlightedSection}
+            />
+         )}
       </div>
     </nav>
   )
