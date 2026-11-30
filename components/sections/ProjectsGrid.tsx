@@ -11,7 +11,9 @@ export default function ProjectsGrid() {
           </h1>
         </Reveal>
       </div>
-      <ProjectCard />
+      <Reveal className="w-full" delay={100}>
+        <ProjectCard />
+      </Reveal>
     </section>
   );
 }
